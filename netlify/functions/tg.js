@@ -38,6 +38,14 @@ exports.handler = async (event) => {
           await db.setJSON('u/' + id, u);
           await send(id, T.afterSegment(seg), key === 'vijsk' ? KB.military(u) : KB.offer(u));
         }
+      } else if (q.data === 'zapyt') {
+        await send(id, T.zapyt(), KB.zapyt());
+      } else if (q.data === 'order:zapyt') {
+        u.zapyt_status = 'ordered';
+        u.awaiting_question = true;
+        await db.setJSON('u/' + id, u);
+        await send(id, T.zapytOk());
+        await telegram(`⚡ Замовлення: терміновий адвокатський запит (1 300 грн)\n${who(u)}\nДжерело: ${u.source}`);
       } else if (q.data === 'ask') {
         u.awaiting_question = true;
         await db.setJSON('u/' + id, u);
@@ -93,7 +101,8 @@ exports.handler = async (event) => {
       u = u || { id, source, started_at: now(), remind_at: now() + HOUR };
       Object.assign(u, { username: m.from.username, first_name: m.from.first_name, last_source: source, awaiting_question: false });
       await db.setJSON('u/' + id, u);
-      await send(id, T.welcome(u), KB.segments());
+      if (source === 'zapyt') await send(id, T.zapyt(), KB.zapyt());
+      else await send(id, T.welcome(u), KB.segments());
       if (fresh) await telegram(`👋 Новий у боті: ${who(u)}, джерело: ${source}`);
       return ok;
     }
