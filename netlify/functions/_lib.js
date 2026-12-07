@@ -19,8 +19,30 @@ const PRODUCTS = {
   'vidzyv':          { name: 'Відзив на позов про стягнення боргу за ЖКП', price: 599, files: ['vidzyv-zhkp.docx', 'instrukciya.pdf'] },
   'zapyt':           { name: 'Запит постачальнику про розрахунок боргу', price: 149, files: ['zapyt-rozrahunok.docx'] },
   'penya':           { name: 'Вимога прибрати пеню та інфляційні', price: 199, files: ['vymoga-penya.docx'] },
-  'pack-samozahyst': { name: 'Пакет «Самозахист»', price: 499, files: ['zayava-skasuvannya-nakazu.docx', 'zayava-davnist.docx', 'zapyt-rozrahunok.docx', 'instrukciya.pdf'] }
+  'pack-samozahyst': { name: 'Пакет «Самозахист»', price: 499, files: ['zayava-skasuvannya-nakazu.docx', 'zayava-davnist.docx', 'zapyt-rozrahunok.docx', 'instrukciya.pdf'] },
+  // Борглесс — борги перед МФО і банками (для всіх). Префікс bl- (не b-: b- зайнятий наборами з квізу)
+  'bl-zapyt':        { name: 'Борглесс: запит до кредитора про документи і розрахунок', price: 149, files: ['borgless-01-zapyt-mfo.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-kolektor':     { name: 'Борглесс: вимога до колектора підтвердити право вимоги', price: 199, files: ['borgless-02-vymoga-kolektoru.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-stop':         { name: 'Борглесс: заява про заборону дзвінків третім особам', price: 199, files: ['borgless-03-zaborona-tretim-osobam.docx', 'borgless-10-skrypt-kolektor.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-nbu':          { name: 'Борглесс: скарга до НБУ на колектора', price: 249, files: ['borgless-04-skarga-nbu.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-policiya':     { name: 'Борглесс: заява до поліції про погрози колекторів', price: 249, files: ['borgless-05-zayava-policiya.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-pererahunok':  { name: 'Борглесс: вимога про перерахунок і списання неустойки', price: 299, files: ['borgless-06-vymoga-pererahunok.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-vregulyuvannya': { name: 'Борглесс: пропозиція про врегулювання боргу', price: 199, files: ['borgless-07-propozytsiya-vregulyuvannya.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-vidzyv':       { name: 'Борглесс: відзив на позов МФО', price: 599, files: ['borgless-08-vidzyv.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-arest':        { name: 'Борглесс: заява виконавцю про рахунок для витрат при арешті', price: 249, files: ['borgless-09-zayava-vykonavtsyu.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-pack':         { name: 'Пакет «Борглесс»', get price() { return borglessPackPrice(); }, files: [
+    'borgless-00-instrukciya.docx', 'borgless-01-zapyt-mfo.docx', 'borgless-02-vymoga-kolektoru.docx', 'borgless-03-zaborona-tretim-osobam.docx',
+    'borgless-04-skarga-nbu.docx', 'borgless-05-zayava-policiya.docx', 'borgless-06-vymoga-pererahunok.docx', 'borgless-07-propozytsiya-vregulyuvannya.docx',
+    'borgless-08-vidzyv.docx', 'borgless-09-zayava-vykonavtsyu.docx', 'borgless-10-skrypt-kolektor.docx',
+    // бонус: якщо позичальник або чоловік/дружина служить — той самий набір, що «Сам» для військових
+    'vijsk-zayava-kredytoru.docx', 'vijsk-zayava-druzhyny.docx', 'vijsk-stop-kolektory.docx', 'vijsk-vymoga-kolektoru.docx', 'vijsk-zvernennya-nbu.docx', 'instrukciya-vijsk.pdf'
+  ] }
 };
+
+// Стартова ціна пакета «Борглесс» діє до 31.12.2026 включно (за Києвом), далі — звичайна.
+// Сторінка borgless.html показує ту саму дату; змінюючи тут — змініть і там.
+const BORGLESS_PROMO_UNTIL = Date.parse('2026-12-31T22:00:00Z'); // 01.01.2027 00:00 за Києвом
+function borglessPackPrice(now = Date.now()) { return now < BORGLESS_PROMO_UNTIL ? 590 : 990; }
 
 const env = (k, def) => process.env[k] || def;
 

@@ -206,7 +206,7 @@ footer .wrap { display: grid; gap: 10px; }
   .item .btn { grid-column: 1 / -1; }
 }
 @media (max-width: 480px) {
-  .nav { margin-left: 0; gap: 10px; flex-wrap: nowrap; }
+  .nav { margin-left: 0; gap: 8px 12px; flex-wrap: wrap; }
   .nav a { font-size: 14px; }
   .nav a.pill { padding: 3px 9px; }
   .panel { padding: 20px; }

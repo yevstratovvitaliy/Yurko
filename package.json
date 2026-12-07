@@ -1,0 +1,8 @@
+{
+  "name": "yurko",
+  "private": true,
+  "description": "askyurko.com.ua — функції Netlify",
+  "dependencies": {
+    "@netlify/blobs": "8.2.0"
+  }
+}
