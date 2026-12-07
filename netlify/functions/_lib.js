@@ -20,12 +20,23 @@ const PRODUCTS = {
   'zapyt':           { name: 'Запит постачальнику про розрахунок боргу', price: 149, files: ['zapyt-rozrahunok.docx'] },
   'penya':           { name: 'Вимога прибрати пеню та інфляційні', price: 199, files: ['vymoga-penya.docx'] },
   'pack-samozahyst': { name: 'Пакет «Самозахист»', price: 499, files: ['zayava-skasuvannya-nakazu.docx', 'zayava-davnist.docx', 'zapyt-rozrahunok.docx', 'instrukciya.pdf'] },
-  // Борглесс — для всіх (не військова тематика). Префікс bl- (не b-: b- зайнятий наборами з квізу)
-  'bl-arest':        { name: 'Борглесс: заява виконавцю про рахунок для витрат при арешті', price: 249, files: ['borgless-zayava-vykonavtsyu.docx', 'borgless-instrukciya.docx'] },
-  'bl-mfo':          { name: 'Борглесс: заява до МФО про заборону дзвінків третім особам', price: 199, files: ['borgless-zayava-mfo.docx', 'borgless-instrukciya.docx'] },
-  'bl-nbu':          { name: 'Борглесс: скарга до НБУ на колектора', price: 249, files: ['borgless-skarga-nbu.docx', 'borgless-instrukciya.docx'] },
-  'bl-orenda':       { name: 'Борглесс: договір найму житла з захистом застави + акт', price: 299, files: ['borgless-dogovir-orendy.docx', 'borgless-akt.docx', 'borgless-instrukciya.docx'] },
-  'bl-pack':         { name: 'Пакет «Борглесс»', get price() { return borglessPackPrice(); }, files: ['borgless-zayava-vykonavtsyu.docx', 'borgless-zayava-mfo.docx', 'borgless-skarga-nbu.docx', 'borgless-dogovir-orendy.docx', 'borgless-akt.docx', 'zayava-davnist.docx', 'vymoga-penya.docx', 'borgless-instrukciya.docx'] }
+  // Борглесс — борги перед МФО і банками (для всіх). Префікс bl- (не b-: b- зайнятий наборами з квізу)
+  'bl-zapyt':        { name: 'Борглесс: запит до кредитора про документи і розрахунок', price: 149, files: ['borgless-01-zapyt-mfo.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-kolektor':     { name: 'Борглесс: вимога до колектора підтвердити право вимоги', price: 199, files: ['borgless-02-vymoga-kolektoru.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-stop':         { name: 'Борглесс: заява про заборону дзвінків третім особам', price: 199, files: ['borgless-03-zaborona-tretim-osobam.docx', 'borgless-10-skrypt-kolektor.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-nbu':          { name: 'Борглесс: скарга до НБУ на колектора', price: 249, files: ['borgless-04-skarga-nbu.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-policiya':     { name: 'Борглесс: заява до поліції про погрози колекторів', price: 249, files: ['borgless-05-zayava-policiya.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-pererahunok':  { name: 'Борглесс: вимога про перерахунок і списання неустойки', price: 299, files: ['borgless-06-vymoga-pererahunok.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-vregulyuvannya': { name: 'Борглесс: пропозиція про врегулювання боргу', price: 199, files: ['borgless-07-propozytsiya-vregulyuvannya.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-vidzyv':       { name: 'Борглесс: відзив на позов МФО', price: 599, files: ['borgless-08-vidzyv.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-arest':        { name: 'Борглесс: заява виконавцю про рахунок для витрат при арешті', price: 249, files: ['borgless-09-zayava-vykonavtsyu.docx', 'borgless-00-instrukciya.docx'] },
+  'bl-pack':         { name: 'Пакет «Борглесс»', get price() { return borglessPackPrice(); }, files: [
+    'borgless-00-instrukciya.docx', 'borgless-01-zapyt-mfo.docx', 'borgless-02-vymoga-kolektoru.docx', 'borgless-03-zaborona-tretim-osobam.docx',
+    'borgless-04-skarga-nbu.docx', 'borgless-05-zayava-policiya.docx', 'borgless-06-vymoga-pererahunok.docx', 'borgless-07-propozytsiya-vregulyuvannya.docx',
+    'borgless-08-vidzyv.docx', 'borgless-09-zayava-vykonavtsyu.docx', 'borgless-10-skrypt-kolektor.docx',
+    // бонус: якщо позичальник або чоловік/дружина служить — той самий набір, що «Сам» для військових
+    'vijsk-zayava-kredytoru.docx', 'vijsk-zayava-druzhyny.docx', 'vijsk-stop-kolektory.docx', 'vijsk-vymoga-kolektoru.docx', 'vijsk-zvernennya-nbu.docx', 'instrukciya-vijsk.pdf'
+  ] }
 };
 
 // Стартова ціна пакета «Борглесс» діє до 31.12.2026 включно (за Києвом), далі — звичайна.
