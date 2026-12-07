@@ -19,8 +19,19 @@ const PRODUCTS = {
   'vidzyv':          { name: 'Відзив на позов про стягнення боргу за ЖКП', price: 599, files: ['vidzyv-zhkp.docx', 'instrukciya.pdf'] },
   'zapyt':           { name: 'Запит постачальнику про розрахунок боргу', price: 149, files: ['zapyt-rozrahunok.docx'] },
   'penya':           { name: 'Вимога прибрати пеню та інфляційні', price: 199, files: ['vymoga-penya.docx'] },
-  'pack-samozahyst': { name: 'Пакет «Самозахист»', price: 499, files: ['zayava-skasuvannya-nakazu.docx', 'zayava-davnist.docx', 'zapyt-rozrahunok.docx', 'instrukciya.pdf'] }
+  'pack-samozahyst': { name: 'Пакет «Самозахист»', price: 499, files: ['zayava-skasuvannya-nakazu.docx', 'zayava-davnist.docx', 'zapyt-rozrahunok.docx', 'instrukciya.pdf'] },
+  // Борглесс — для всіх (не військова тематика). Префікс bl- (не b-: b- зайнятий наборами з квізу)
+  'bl-arest':        { name: 'Борглесс: заява виконавцю про рахунок для витрат при арешті', price: 249, files: ['borgless-zayava-vykonavtsyu.docx', 'borgless-instrukciya.docx'] },
+  'bl-mfo':          { name: 'Борглесс: заява до МФО про заборону дзвінків третім особам', price: 199, files: ['borgless-zayava-mfo.docx', 'borgless-instrukciya.docx'] },
+  'bl-nbu':          { name: 'Борглесс: скарга до НБУ на колектора', price: 249, files: ['borgless-skarga-nbu.docx', 'borgless-instrukciya.docx'] },
+  'bl-orenda':       { name: 'Борглесс: договір найму житла з захистом застави + акт', price: 299, files: ['borgless-dogovir-orendy.docx', 'borgless-akt.docx', 'borgless-instrukciya.docx'] },
+  'bl-pack':         { name: 'Пакет «Борглесс»', get price() { return borglessPackPrice(); }, files: ['borgless-zayava-vykonavtsyu.docx', 'borgless-zayava-mfo.docx', 'borgless-skarga-nbu.docx', 'borgless-dogovir-orendy.docx', 'borgless-akt.docx', 'zayava-davnist.docx', 'vymoga-penya.docx', 'borgless-instrukciya.docx'] }
 };
+
+// Стартова ціна пакета «Борглесс» діє до 31.12.2026 включно (за Києвом), далі — звичайна.
+// Сторінка borgless.html показує ту саму дату; змінюючи тут — змініть і там.
+const BORGLESS_PROMO_UNTIL = Date.parse('2026-12-31T22:00:00Z'); // 01.01.2027 00:00 за Києвом
+function borglessPackPrice(now = Date.now()) { return now < BORGLESS_PROMO_UNTIL ? 590 : 990; }
 
 const env = (k, def) => process.env[k] || def;
 
