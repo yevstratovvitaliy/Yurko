@@ -30,6 +30,16 @@
     try { if (window.fbq) window.fbq('track', name, data || {}); } catch (e) {}
     try { if (window.gtag) window.gtag('event', name, data || {}); } catch (e) {}
   }
+  // Telegram id, якщо людина прийшла з бота (?tg=...) — зберігаємо на час сесії, щоб звʼязати оплату з ботом
+  function tgId() {
+    try {
+      var v = new URLSearchParams(location.search).get('tg');
+      if (v && /^\d{5,15}$/.test(v)) sessionStorage.setItem('yurko_tg', v);
+      return sessionStorage.getItem('yurko_tg') || '';
+    } catch (e) { return ''; }
+  }
+  tgId();
+
   function postJSON(url, body) {
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json().catch(function () { return {}; }); });
@@ -276,7 +286,7 @@
       var old = host.querySelector('.msg'); if (old) old.remove();
       b.disabled = true;
       track('InitiateCheckout', { content_ids: [sku] });
-      postJSON('/.netlify/functions/pay', { sku: sku, utm: utm() })
+      postJSON('/.netlify/functions/pay', { sku: sku, utm: utm(), tg: tgId() })
         .then(function (r) {
           var form = el('form', { method: 'POST', action: r.url, 'accept-charset': 'utf-8' });
           Object.keys(r.fields).forEach(function (k) {

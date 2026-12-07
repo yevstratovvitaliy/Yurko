@@ -76,3 +76,25 @@ netlify/functions/
 Шаблони пишуться в Markdown у `tools/templates/borgless/*.md`, поля для заповнення — у квадратних дужках, у Word вони підсвічуються жовтим. Зібрати: `pip install python-docx && python3 tools/templates/build-borgless.py` — файли лягають у `netlify/functions/templates/`. Потім `python3 tools/templates/borgless-samples.py` — оновлює зразки на сторінці.
 
 Перевіряти щороку: ліміт у заяві виконавцю = 2 мінімальні зарплати на 1 січня (2026: 2 × 8 647 = 17 294 грн).
+
+## Бот @askyurko_bot
+
+Працює як функції Netlify, окремий сервер не потрібен. Дані — у Netlify Blobs (сховище `bot`).
+
+```
+netlify/functions/
+  _bot.js      тексти, кнопки, сховище, виклики Telegram API
+  tg.js        вебхук: /start з міткою, «що у вас зараз», питання юристу, відповіді, /stats
+  tg-cron.js   кожні 15 хв: нагадування через 1 год без покупки, пропозиція розбору через 72 год після оплати
+  tg-setup.js  одноразове підключення вебхука
+```
+
+**Запуск:**
+1. Netlify → Site configuration → Environment variables: `TG_BOT_TOKEN` (токен @askyurko_bot), `TG_CHAT_ID` (ваш chat id — сюди падають питання клієнтів і сповіщення), `TG_WEBHOOK_SECRET` (будь-який довгий рядок з латинських літер і цифр). Redeploy.
+2. Відкрити в браузері `https://askyurko.com.ua/.netlify/functions/tg-setup?key=<TG_WEBHOOK_SECRET>` — має бути «✅ Бот підключено».
+3. Написати боту `/start test` — має прийти привітання з кнопками.
+
+**Мітки:** `https://t.me/askyurko_bot?start=tiktok1` — мітка `tiktok1` зберігається і йде в посилання на сайт (`utm_campaign`).
+**Відповідь клієнту:** у чаті з ботом натиснути «Відповісти» на повідомленні з `#u<id>` і написати текст.
+**Статистика:** написати боту `/stats` з адмін-чату.
+**Звʼязок з оплатою:** посилання з бота містять `?tg=<id>`; `pay.js` запамʼятовує замовлення, `wfp-callback.js` після оплати шле людині файли в Telegram і ставить пропозицію розбору на 3-й день.

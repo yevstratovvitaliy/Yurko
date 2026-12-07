@@ -35,6 +35,13 @@ exports.handler = async (event) => {
     p.name, 1, amount
   ].join(';'));
 
+  // Людина прийшла з бота (?tg=<id> у посиланні) — запамʼятовуємо, щоб після оплати написати їй у Telegram
+  const tgId = /^\d{5,15}$/.test(String(body.tg || '')) ? Number(body.tg) : null;
+  if (tgId) {
+    try { await require('./_bot').store(event).setJSON('o/' + orderReference, { tg: tgId, sku, at: Date.now() }); }
+    catch (e) { console.error('bot store', e.message); }
+  }
+
   await telegram(`🛒 Почав оплату: ${p.name} — ${amount} грн\n${orderReference}`);
 
   return json(200, {
