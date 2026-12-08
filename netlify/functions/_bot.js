@@ -113,7 +113,7 @@ const KB = {
   ],
   zapyt: () => [[{ text: '⚡ Замовити запит за 1 300 грн', callback_data: 'order:zapyt' }], [{ text: '✍️ Спершу поставити питання', callback_data: 'ask' }]],
   military: (u) => [
-    [{ text: '🎖 Розрахунок для військових', url: link('', u, 'perevirka') }],
+    [{ text: '🎖 Розрахунок для військових', url: link('viyskovym', u, 'perevirka') }],
     [{ text: `📄 Пакет «Борглесс» — ${packPrice()} грн`, url: link('borgless', u, 'paket') }]
   ],
   upsell: (u) => [
