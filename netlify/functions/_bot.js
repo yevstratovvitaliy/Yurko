@@ -13,13 +13,23 @@ function store(event) {
       list: async ({ prefix }) => ({ blobs: [...memory.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key })) })
     };
   }
-  const { getStore, connectLambda } = require('@netlify/blobs');
-  if (event && event.blobs) { try { connectLambda(event); } catch (e) { console.error('connectLambda', e.message); } }
-  const s = getStore({ name: 'bot', consistency: 'strong' });
+  // Звичайна (eventual) узгодженість: режим 'strong' у функціях Lambda-формату не підтримується
+  // і валив кожен запит. Збій сховища не повинен зупиняти відповідь людині — тому все в try/catch.
+  let s = null;
+  try {
+    const { getStore, connectLambda } = require('@netlify/blobs');
+    if (event && event.blobs) connectLambda(event);
+    s = getStore('bot');
+  } catch (e) { console.error('BLOBS INIT', e.message); }
+  const safe = (fn, fallback) => async (...a) => {
+    if (!s) return fallback;
+    try { return await fn(...a); } catch (e) { console.error('BLOBS', e.message); return fallback; }
+  };
   return {
-    get: (k) => s.get(k, { type: 'json' }),
-    setJSON: (k, v) => s.setJSON(k, v),
-    list: (o) => s.list(o)
+    get: safe((k) => s.get(k, { type: 'json' }), null),
+    setJSON: safe((k, v) => s.setJSON(k, v), undefined),
+    list: safe((o) => s.list(o), { blobs: [] }),
+    ok: () => !!s
   };
 }
 
@@ -83,7 +93,12 @@ const T = {
   askPrompt: () => 'Напишіть питання одним повідомленням — я передам його юристу, відповідь прийде сюди.',
   asked: () => 'Дякую, передав юристу. Відповідь прийде в цей чат.',
   upsellOk: () => 'Прийнято. Юрист напише вам сюди протягом робочого дня. Щоб прискорити, коротко опишіть ситуацію наступним повідомленням.',
-  answer: (text) => `💬 <b>Відповідь юриста:</b>\n\n${esc(text)}`
+  answer: (text) => `💬 <b>Відповідь юриста:</b>\n\n${esc(text)}`,
+  zapyt: () =>
+    `⚡ <b>Терміновий адвокатський запит — 1 300 грн</b>\n\n` +
+    `Коли договір, розрахунок боргу чи документи про відступлення потрібні швидко — наприклад, до суду. На адвокатський запит МФО чи колектор зобов'язані відповісти не пізніше 5 робочих днів (ст. 24 Закону «Про адвокатуру та адвокатську діяльність»); за великого обсягу документів строк можуть продовжити до 20 робочих днів.\n\n` +
+    `Запит надсилає адвокат за договором про правничу допомогу. Натисніть «Замовити», і юрист напише вам тут, щоб узгодити деталі й договір.`,
+  zapytOk: () => 'Прийнято ✅ Щоб прискорити, напишіть наступним повідомленням: до кого запит (назва МФО чи колектора), номер і дата договору, що саме потрібно отримати. Юрист відповість тут.'
 };
 
 const KB = {
@@ -91,8 +106,10 @@ const KB = {
   offer: (u) => [
     [{ text: `📄 Пакет «Борглесс» — ${packPrice()} грн`, url: link('borgless', u, 'paket') }],
     [{ text: '👀 Подивитися зразки документів', url: link('borgless', u, 'shlyakh') }],
+    [{ text: '⚡ Терміновий адвокатський запит', callback_data: 'zapyt' }],
     [{ text: '✍️ Поставити питання юристу', callback_data: 'ask' }]
   ],
+  zapyt: () => [[{ text: '⚡ Замовити запит за 1 300 грн', callback_data: 'order:zapyt' }], [{ text: '✍️ Спершу поставити питання', callback_data: 'ask' }]],
   military: (u) => [
     [{ text: '🎖 Розрахунок для військових', url: link('', u, 'perevirka') }],
     [{ text: `📄 Пакет «Борглесс» — ${packPrice()} грн`, url: link('borgless', u, 'paket') }]

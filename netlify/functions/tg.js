@@ -18,7 +18,9 @@ exports.handler = async (event) => {
   if (!secret || hdr !== secret) return { statusCode: 401, body: 'bad secret' };
 
   let upd = {};
-  try { upd = JSON.parse(event.body || '{}'); } catch (e) { return ok; }
+  let raw = event.body || '';
+  if (event.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8');
+  try { upd = JSON.parse(raw || '{}'); } catch (e) { return ok; }
   const db = store(event);
   const adminChat = String(env('TG_CHAT_ID', ''));
 
@@ -38,6 +40,14 @@ exports.handler = async (event) => {
           await db.setJSON('u/' + id, u);
           await send(id, T.afterSegment(seg), key === 'vijsk' ? KB.military(u) : KB.offer(u));
         }
+      } else if (q.data === 'zapyt') {
+        await send(id, T.zapyt(), KB.zapyt());
+      } else if (q.data === 'order:zapyt') {
+        u.zapyt_status = 'ordered';
+        u.awaiting_question = true;
+        await db.setJSON('u/' + id, u);
+        await send(id, T.zapytOk());
+        await telegram(`⚡ Замовлення: терміновий адвокатський запит (1 300 грн)\n${who(u)}\nДжерело: ${u.source}`);
       } else if (q.data === 'ask') {
         u.awaiting_question = true;
         await db.setJSON('u/' + id, u);
@@ -93,7 +103,8 @@ exports.handler = async (event) => {
       u = u || { id, source, started_at: now(), remind_at: now() + HOUR };
       Object.assign(u, { username: m.from.username, first_name: m.from.first_name, last_source: source, awaiting_question: false });
       await db.setJSON('u/' + id, u);
-      await send(id, T.welcome(u), KB.segments());
+      if (source === 'zapyt') await send(id, T.zapyt(), KB.zapyt());
+      else await send(id, T.welcome(u), KB.segments());
       if (fresh) await telegram(`👋 Новий у боті: ${who(u)}, джерело: ${source}`);
       return ok;
     }
@@ -114,6 +125,10 @@ exports.handler = async (event) => {
     return ok;
   } catch (e) {
     console.error('tg webhook', e);
+    // людина не повинна лишитися без відповіді через нашу помилку
+    const chat = (upd.message && upd.message.chat && upd.message.chat.type === 'private' && upd.message.chat.id) || (upd.callback_query && upd.callback_query.from.id);
+    if (chat) await send(chat, 'Вибачте, сталася технічна помилка. Спробуйте ще раз за хвилину або напишіть на g.karelina@gmail.com.');
+    await telegram('⚠️ Помилка бота: ' + (e && e.message));
     return ok; // Telegram не повинен повторювати те саме оновлення безкінечно
   }
 };
