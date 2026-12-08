@@ -13,13 +13,23 @@ function store(event) {
       list: async ({ prefix }) => ({ blobs: [...memory.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key })) })
     };
   }
-  const { getStore, connectLambda } = require('@netlify/blobs');
-  if (event && event.blobs) { try { connectLambda(event); } catch (e) { console.error('connectLambda', e.message); } }
-  const s = getStore({ name: 'bot', consistency: 'strong' });
+  // Звичайна (eventual) узгодженість: режим 'strong' у функціях Lambda-формату не підтримується
+  // і валив кожен запит. Збій сховища не повинен зупиняти відповідь людині — тому все в try/catch.
+  let s = null;
+  try {
+    const { getStore, connectLambda } = require('@netlify/blobs');
+    if (event && event.blobs) connectLambda(event);
+    s = getStore('bot');
+  } catch (e) { console.error('BLOBS INIT', e.message); }
+  const safe = (fn, fallback) => async (...a) => {
+    if (!s) return fallback;
+    try { return await fn(...a); } catch (e) { console.error('BLOBS', e.message); return fallback; }
+  };
   return {
-    get: (k) => s.get(k, { type: 'json' }),
-    setJSON: (k, v) => s.setJSON(k, v),
-    list: (o) => s.list(o)
+    get: safe((k) => s.get(k, { type: 'json' }), null),
+    setJSON: safe((k, v) => s.setJSON(k, v), undefined),
+    list: safe((o) => s.list(o), { blobs: [] }),
+    ok: () => !!s
   };
 }
 

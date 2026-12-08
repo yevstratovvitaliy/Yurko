@@ -18,7 +18,9 @@ exports.handler = async (event) => {
   if (!secret || hdr !== secret) return { statusCode: 401, body: 'bad secret' };
 
   let upd = {};
-  try { upd = JSON.parse(event.body || '{}'); } catch (e) { return ok; }
+  let raw = event.body || '';
+  if (event.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8');
+  try { upd = JSON.parse(raw || '{}'); } catch (e) { return ok; }
   const db = store(event);
   const adminChat = String(env('TG_CHAT_ID', ''));
 
@@ -114,6 +116,10 @@ exports.handler = async (event) => {
     return ok;
   } catch (e) {
     console.error('tg webhook', e);
+    // людина не повинна лишитися без відповіді через нашу помилку
+    const chat = (upd.message && upd.message.chat && upd.message.chat.type === 'private' && upd.message.chat.id) || (upd.callback_query && upd.callback_query.from.id);
+    if (chat) await send(chat, 'Вибачте, сталася технічна помилка. Спробуйте ще раз за хвилину або напишіть на g.karelina@gmail.com.');
+    await telegram('⚠️ Помилка бота: ' + (e && e.message));
     return ok; // Telegram не повинен повторювати те саме оновлення безкінечно
   }
 };

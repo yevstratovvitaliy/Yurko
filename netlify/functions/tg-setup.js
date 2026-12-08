@@ -22,6 +22,24 @@ exports.handler = async (event) => {
     return text(400, '❌ Telegram не прийняв TG_BOT_TOKEN (' + (me.description || 'немає відповіді') + ').\n\nВізьміть токен у @BotFather: /mybots → ваш бот → API Token. Скопіюйте повністю (вигляд 1234567890:AA...), без пробілів і лапок, вставте в Netlify у TG_BOT_TOKEN, зробіть Trigger deploy і відкрийте це посилання ще раз.');
   }
 
+  // Діагностика без змін: ?key=...&check=1 — стан вебхука, остання помилка Telegram, тест сховища
+  if ((event.queryStringParameters || {}).check) {
+    const info = await tg('getWebhookInfo', {});
+    const db = require('./_bot').store(event);
+    const probe = { at: Date.now() };
+    await db.setJSON('diag/probe', probe);
+    const back = await db.get('diag/probe');
+    const r = info.result || {};
+    return text(200, [
+      `Бот: @${me.result.username}`,
+      `Вебхук: ${r.url || '— не встановлено'}`,
+      `Очікують доставки: ${r.pending_update_count || 0}`,
+      `Остання помилка Telegram: ${r.last_error_message ? r.last_error_message + ' (' + new Date(r.last_error_date * 1000).toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv' }) + ')' : 'немає'}`,
+      `Сховище бота: ${db.ok() && back && back.at === probe.at ? 'працює' : 'НЕ ПРАЦЮЄ — див. логи функції tg-setup'}`,
+      `Адмін-чат (TG_CHAT_ID): ${env('TG_CHAT_ID') ? 'задано' : 'НЕ ЗАДАНО — питання клієнтів нікуди не прийдуть'}`
+    ].join('\n'));
+  }
+
   const url = `${env('SITE_URL')}/.netlify/functions/tg`;
   const steps = {
     webhook: await tg('setWebhook', { url, secret_token: secret, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false }),
