@@ -53,7 +53,9 @@ const send = (chat_id, text, buttons) => tg('sendMessage', {
 });
 
 // ---------- Посилання і ціна ----------
-const SITE = () => env('SITE_URL', 'https://askyurko.com.ua');
+// Посилання з бота завжди ведуть на основний домен. SITE_URL не беремо: він потрібен для WayForPay
+// і може тимчасово вказувати на технічну адресу askyurko.netlify.app.
+const SITE = () => env('PUBLIC_URL', 'https://askyurko.com.ua').replace(/\/$/, '');
 function link(path, user, hash) {
   const q = new URLSearchParams({ tg: String(user.id), utm_source: 'telegram', utm_campaign: user.source || 'direct' });
   return `${SITE()}/${path}?${q}${hash ? '#' + hash : ''}`;
@@ -111,7 +113,7 @@ const KB = {
   ],
   zapyt: () => [[{ text: '⚡ Замовити запит за 1 300 грн', callback_data: 'order:zapyt' }], [{ text: '✍️ Спершу поставити питання', callback_data: 'ask' }]],
   military: (u) => [
-    [{ text: '🎖 Розрахунок для військових', url: link('', u, 'perevirka') }],
+    [{ text: '🎖 Розрахунок для військових', url: link('viyskovym', u, 'perevirka') }],
     [{ text: `📄 Пакет «Борглесс» — ${packPrice()} грн`, url: link('borgless', u, 'paket') }]
   ],
   upsell: (u) => [
